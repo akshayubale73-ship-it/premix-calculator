@@ -1,0 +1,86 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Premix Iron Level Calculator</title>
+
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#0d6efd">
+
+<style>
+body { font-family: Arial, sans-serif; background:#f2f4f7; padding:20px; }
+.container { max-width:560px; margin:auto; background:#ffffff; padding:22px; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); }
+.logo { text-align:center; margin-bottom:10px; }
+.logo img { max-width:180px; }
+h2 { text-align:center; margin-bottom:20px; }
+label { font-weight:600; margin-top:12px; display:block; }
+input { width:100%; padding:8px; margin-top:6px; border-radius:5px; border:1px solid #ccc; }
+button { margin-top:18px; width:100%; padding:12px; font-size:16px; background:#0d6efd; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+.result { margin-top:20px; padding:15px; border-radius:6px; background:#eef5ff; }
+.status { font-weight:bold; margin-top:10px; }
+.major { color:#dc3545; }
+.minor { color:#fd7e14; }
+.ok { color:#198754; }
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="logo">
+<img src="logo.png" alt="Fortify Health Logo">
+</div>
+
+<h2>Premix Iron Level Calculator</h2>
+
+<label>Standard Premix Output (g/min)</label>
+<input type="number" id="calibrated">
+
+<label>Actual Premix Output (g/min)</label>
+<input type="number" id="actual">
+
+<button onclick="calculate()">Calculate</button>
+
+<div class="result" id="result"></div>
+</div>
+
+<script>
+function calculate() {
+  let calibrated = parseFloat(document.getElementById("calibrated").value);
+  let actual = parseFloat(document.getElementById("actual").value);
+
+  if (!calibrated || !actual) {
+    document.getElementById("result").innerHTML = "Please enter valid values.";
+    return;
+  }
+
+  let standardIron = 18;
+  let ironLevel = (actual / calibrated) * standardIron;
+
+  let status = "";
+  let cls = "";
+
+  if (ironLevel < 14 || ironLevel > 21.25) {
+    status = "Major calibration required";
+    cls = "major";
+  } else if (Math.abs(ironLevel - standardIron) / standardIron * 100 > 16) {
+    status = "Minor calibration required";
+    cls = "minor";
+  } else {
+    status = "No calibration required";
+    cls = "ok";
+  }
+
+  document.getElementById("result").innerHTML =
+    "<b>Calculated Iron Level:</b> " + ironLevel.toFixed(2) + " mg/kg<br>" +
+    "<div class='status " + cls + "'>" + status + "</div>";
+}
+
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+
+</body>
+</html>
